@@ -1,0 +1,10 @@
+{
+  "description": "Collect and manage client information through a simple web-based form, helping businesses organize essential customer details efficiently.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

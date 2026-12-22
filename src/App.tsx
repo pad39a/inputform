@@ -307,6 +307,7 @@ export default function App() {
   const completionHeading = useRef<HTMLHeadingElement>(null);
   const focusOnChange = useRef(false);
   const currentStep = steps[step - 1];
+  const formTitle = step === 1 ? "Product Information Form - Thrusters" : "Product Information Form";
 
   useEffect(() => {
     if (focusOnChange.current) {
@@ -353,7 +354,7 @@ export default function App() {
 
           <div className="relative mt-20">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-indigo-300">
-              Product Information Form
+              {formTitle}
             </p>
             <p className="text-[30px] font-semibold leading-[1.2] tracking-[-0.03em]">
               Build your product profile
@@ -455,7 +456,7 @@ export default function App() {
                       {step === 1 ? <ProductIcon /> : <BriefcaseIcon />}
                     </div>
                     <h1 ref={heading} tabIndex={-1} className="text-[27px] font-bold tracking-[-0.025em] text-[#25233a]">
-                      Product Information Form
+                      {formTitle}
                     </h1>
                     <p className="mt-2 text-sm text-slate-600">
                       {currentStep.description}

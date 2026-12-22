@@ -1,4 +1,5 @@
-import { FormEvent, ReactNode, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 
 function Icon({
   children,
@@ -23,10 +24,9 @@ function Icon({
   );
 }
 
-const UserIcon = () => (
+const ProductIcon = () => (
   <Icon>
-    <path d="M20 21a8 8 0 0 0-16 0" />
-    <circle cx="12" cy="7" r="4" />
+    <path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 9 9-4M12 12 3 8m9 4v9" />
   </Icon>
 );
 
@@ -68,7 +68,7 @@ function Field({ id, label, required, children }: FieldProps) {
     <div>
       <label
         htmlFor={id}
-        className="mb-2 block text-[13px] font-semibold text-slate-700"
+        className="mb-2 block text-sm font-semibold text-slate-700"
       >
         {label}
         {required && <span className="ml-1 text-[#7367f0]">*</span>}
@@ -79,267 +79,214 @@ function Field({ id, label, required, children }: FieldProps) {
 }
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-[14px] text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[#7367f0] focus:ring-4 focus:ring-[#7367f0]/10";
+  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 transition placeholder:text-slate-500 hover:border-slate-300 focus:border-[#6659d9] focus-visible:outline-[#6659d9]";
 
-const states = [
-  "Alabama",
-  "Alaska",
-  "Arizona",
-  "Arkansas",
-  "California",
-  "Colorado",
-  "Connecticut",
-  "Delaware",
-  "Florida",
-  "Georgia",
-  "Hawaii",
-  "Idaho",
-  "Illinois",
-  "Indiana",
-  "Iowa",
-  "Kansas",
-  "Kentucky",
-  "Louisiana",
-  "Maine",
-  "Maryland",
-  "Massachusetts",
-  "Michigan",
-  "Minnesota",
-  "Mississippi",
-  "Missouri",
-  "Montana",
-  "Nebraska",
-  "Nevada",
-  "New Hampshire",
-  "New Jersey",
-  "New Mexico",
-  "New York",
-  "North Carolina",
-  "North Dakota",
-  "Ohio",
-  "Oklahoma",
-  "Oregon",
-  "Pennsylvania",
-  "Rhode Island",
-  "South Carolina",
-  "South Dakota",
-  "Tennessee",
-  "Texas",
-  "Utah",
-  "Vermont",
-  "Virginia",
-  "Washington",
-  "West Virginia",
-  "Wisconsin",
-  "Wyoming",
+type ProductField = {
+  id: string;
+  label: string;
+  placeholder?: string;
+  options?: string[];
+  type?: "url" | "number" | "textarea";
+  required?: boolean;
+};
+
+const steps = [
+  {
+    title: "Product details",
+    caption: "Identification and image",
+    description: "Enter the product identifiers, lifecycle status, and image.",
+  },
+  {
+    title: "Technical specifications",
+    caption: "Performance and physical data",
+    description: "Enter the product specifications. Include units where the field does not specify them.",
+  },
+] as const;
+
+const details: ProductField[] = [
+  { id: "model_number", label: "Model number", placeholder: "Enter model number", required: true },
+  { id: "manufacturer_pn", label: "Manufacturer PN", placeholder: "Enter part number" },
+  { id: "website_url", label: "Website URL", type: "url", placeholder: "https://example.com/product" },
+  { id: "eccn_number", label: "ECCN Number", placeholder: "Enter export classification" },
+  { id: "product_status", label: "Product status", options: ["Active", "End of Life", "Engineering"], required: true },
 ];
 
-const countries = [
-  "Afghanistan",
-  "Albania",
-  "Algeria",
-  "Andorra",
-  "Angola",
-  "Antigua and Barbuda",
-  "Argentina",
-  "Armenia",
-  "Australia",
-  "Austria",
-  "Azerbaijan",
-  "Bahamas",
-  "Bahrain",
-  "Bangladesh",
-  "Barbados",
-  "Belarus",
-  "Belgium",
-  "Belize",
-  "Benin",
-  "Bhutan",
-  "Bolivia",
-  "Bosnia and Herzegovina",
-  "Botswana",
-  "Brazil",
-  "Brunei",
-  "Bulgaria",
-  "Burkina Faso",
-  "Burundi",
-  "Cabo Verde",
-  "Cambodia",
-  "Cameroon",
-  "Canada",
-  "Central African Republic",
-  "Chad",
-  "Chile",
-  "China",
-  "Colombia",
-  "Comoros",
-  "Costa Rica",
-  "Côte d’Ivoire",
-  "Croatia",
-  "Cyprus",
-  "Czechia",
-  "Democratic Republic of the Congo",
-  "Denmark",
-  "Djibouti",
-  "Dominica",
-  "Dominican Republic",
-  "Ecuador",
-  "Egypt",
-  "El Salvador",
-  "Equatorial Guinea",
-  "Eritrea",
-  "Estonia",
-  "Eswatini",
-  "Ethiopia",
-  "Fiji",
-  "Finland",
-  "France",
-  "Gabon",
-  "Gambia",
-  "Georgia",
-  "Germany",
-  "Ghana",
-  "Greece",
-  "Grenada",
-  "Guatemala",
-  "Guinea",
-  "Guinea-Bissau",
-  "Guyana",
-  "Haiti",
-  "Honduras",
-  "Hungary",
-  "Iceland",
-  "India",
-  "Indonesia",
-  "Iraq",
-  "Ireland",
-  "Israel",
-  "Italy",
-  "Jamaica",
-  "Japan",
-  "Jordan",
-  "Kazakhstan",
-  "Kenya",
-  "Kiribati",
-  "Kuwait",
-  "Kyrgyzstan",
-  "Laos",
-  "Latvia",
-  "Lebanon",
-  "Lesotho",
-  "Liberia",
-  "Libya",
-  "Liechtenstein",
-  "Lithuania",
-  "Luxembourg",
-  "Madagascar",
-  "Malawi",
-  "Malaysia",
-  "Maldives",
-  "Mali",
-  "Malta",
-  "Marshall Islands",
-  "Mauritania",
-  "Mauritius",
-  "Mexico",
-  "Micronesia",
-  "Moldova",
-  "Monaco",
-  "Mongolia",
-  "Montenegro",
-  "Morocco",
-  "Mozambique",
-  "Myanmar",
-  "Namibia",
-  "Nauru",
-  "Nepal",
-  "Netherlands",
-  "New Zealand",
-  "Nicaragua",
-  "Niger",
-  "Nigeria",
-  "North Macedonia",
-  "Norway",
-  "Oman",
-  "Pakistan",
-  "Palau",
-  "Panama",
-  "Papua New Guinea",
-  "Paraguay",
-  "Peru",
-  "Philippines",
-  "Poland",
-  "Portugal",
-  "Qatar",
-  "Republic of the Congo",
-  "Romania",
-  "Russia",
-  "Rwanda",
-  "Saint Kitts and Nevis",
-  "Saint Lucia",
-  "Saint Vincent and the Grenadines",
-  "Samoa",
-  "San Marino",
-  "São Tomé and Príncipe",
-  "Saudi Arabia",
-  "Senegal",
-  "Serbia",
-  "Seychelles",
-  "Sierra Leone",
-  "Singapore",
-  "Slovakia",
-  "Slovenia",
-  "Solomon Islands",
-  "Somalia",
-  "South Africa",
-  "South Korea",
-  "South Sudan",
-  "Spain",
-  "Sri Lanka",
-  "Sudan",
-  "Suriname",
-  "Sweden",
-  "Switzerland",
-  "Taiwan",
-  "Tajikistan",
-  "Tanzania",
-  "Thailand",
-  "Timor-Leste",
-  "Togo",
-  "Tonga",
-  "Trinidad and Tobago",
-  "Tunisia",
-  "Türkiye",
-  "Turkmenistan",
-  "Tuvalu",
-  "Uganda",
-  "Ukraine",
-  "United Arab Emirates",
-  "United Kingdom",
-  "United States",
-  "Uruguay",
-  "Uzbekistan",
-  "Vanuatu",
-  "Vatican City",
-  "Venezuela",
-  "Vietnam",
-  "Yemen",
-  "Zambia",
-  "Zimbabwe",
+const technologies = ["Argon", "Iodine", "Kryton", "Mercury", "Xenon"];
+
+const specifications: { title: string; fields: ProductField[] }[] = [
+  {
+    title: "Performance",
+    fields: [
+      { id: "maximum_thrust", label: "Maximum Thrust (mN)", type: "number", placeholder: "Enter millinewtons" },
+      { id: "minimum_thrust", label: "Minimum Thrust (mN)", type: "number", placeholder: "Enter millinewtons" },
+      { id: "thrust_efficiency", label: "Thrust Efficiency (%)", type: "number", placeholder: "Enter percent, e.g. 75" },
+      { id: "input_power", label: "Input Power (watts)", type: "number", placeholder: "Enter watts" },
+      { id: "specific_impulse", label: "Specific Impulse (seconds)", type: "number", placeholder: "Enter seconds" },
+      { id: "massflow", label: "Massflow (mg/sec)", type: "number", placeholder: "Enter milligrams per second" },
+      { id: "modes", label: "Modes", options: ["Single Power", "High/Low Power"] },
+      { id: "input_voltage", label: "Input Voltage", placeholder: "Enter value or range and unit" },
+    ],
+  },
+  {
+    title: "Physical and environmental",
+    fields: [
+      { id: "operating_temp_range", label: "Operating Temp Range", placeholder: "Enter range and unit" },
+      { id: "storage_temp_range", label: "Storage Temp Range", placeholder: "Enter range and unit" },
+      { id: "weight", label: "Weight (grams)", type: "number", placeholder: "Enter grams" },
+      { id: "dimensions", label: "Dimensions (mm)", placeholder: "Length × width × height in millimeters" },
+      { id: "volume_in3", label: "Volume (in³)", type: "number", placeholder: "Enter volume" },
+    ],
+  },
+  {
+    title: "Features and applications",
+    fields: [
+      { id: "key_features", label: "Key Features", type: "textarea", placeholder: "List the main product features" },
+      { id: "design_standards", label: "Design Standards", type: "textarea", placeholder: "List applicable standards" },
+      { id: "applications", label: "Applications", type: "textarea", placeholder: "Describe intended uses" },
+    ],
+  },
 ];
+
+function ProductInput({ field }: { field: ProductField }) {
+  const { id, label, placeholder, options, type, required } = field;
+  const props = { id, name: id, required, className: inputClass };
+
+  return (
+    <div className={type === "textarea" ? "sm:col-span-2" : undefined}>
+      <Field id={id} label={label} required={required}>
+        {options ? (
+          <select {...props} defaultValue="">
+            <option value="" disabled={required}>Select {id === "modes" ? "mode" : label.toLowerCase()}</option>
+            {options.map((option) => <option key={option}>{option}</option>)}
+          </select>
+        ) : type === "textarea" ? (
+          <textarea {...props} className={`${inputClass} h-auto min-h-24 resize-y py-3`} placeholder={placeholder} />
+        ) : (
+          <input
+            {...props}
+            type={type ?? "text"}
+            placeholder={placeholder}
+            min={type === "number" ? 0 : undefined}
+            step={type === "number" ? "any" : undefined}
+          />
+        )}
+      </Field>
+    </div>
+  );
+}
+
+function ImageBlock() {
+  const [file, setFile] = useState<File | null>(null);
+  const [url, setUrl] = useState("");
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  return (
+    <Field id="product_image" label="Product image">
+      <div className="rounded-xl border border-dashed border-indigo-300 bg-[#f8f7ff] p-4">
+        <p id="image-help" className="mb-3 text-sm text-slate-600">
+          Choose a PNG, JPEG, or WebP image. You can preview and download it here.
+        </p>
+        <input
+          className="block min-h-12 w-full min-w-0 rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:min-h-12 file:cursor-pointer file:border-0 file:bg-indigo-100 file:px-3 file:font-semibold file:text-indigo-900 focus-visible:outline-[#6659d9]"
+          id="product_image"
+          name="product_image"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          aria-describedby="image-help"
+          onChange={(event) => {
+            setFile(event.currentTarget.files?.[0] ?? null);
+            setUrl("");
+            setFailed(false);
+          }}
+        />
+        {file && url && (
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            {failed ? (
+              <span className="text-sm text-slate-700" role="status">Image preview unavailable.</span>
+            ) : (
+              <img className="h-20 w-24 rounded-lg border border-slate-200 bg-white object-contain" src={url} alt="Selected product image" onError={() => setFailed(true)} />
+            )}
+            <a className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-bold text-[#4e43b8] hover:underline" href={url} download={file.name}>
+              Download image
+            </a>
+          </div>
+        )}
+      </div>
+    </Field>
+  );
+}
+
+function BrandLogo({ mobile = false }: { mobile?: boolean }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className={mobile ? "flex min-h-10 min-w-0 items-center rounded-lg bg-[#29245b] px-2.5 py-1.5 lg:hidden" : "relative flex min-h-10 items-center"}>
+      {failed ? (
+        <span className="text-sm font-bold text-white">EXO</span>
+      ) : (
+        <img
+          src={`${import.meta.env.BASE_URL}exologo_white_outlined.svg`}
+          alt="EXO"
+          width={280}
+          height={61}
+          className={mobile ? "h-auto w-28 max-w-full sm:w-36" : "h-auto w-[200px] max-w-full"}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
+}
 
 export default function App() {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
+  const [technologyError, setTechnologyError] = useState(false);
+  const firstTechnology = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const completionHeading = useRef<HTMLHeadingElement>(null);
+  const focusOnChange = useRef(false);
+  const currentStep = steps[step - 1];
+
+  useEffect(() => {
+    if (focusOnChange.current) {
+      (submitted ? completionHeading : heading).current?.focus();
+      focusOnChange.current = false;
+    }
+  }, [step, submitted]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (step === 1 && !new FormData(event.currentTarget).has("technology")) {
+      setTechnologyError(true);
+      firstTechnology.current?.focus();
+      return;
+    }
+    focusOnChange.current = true;
     if (step === 1) {
       setStep(2);
-      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     setSubmitted(true);
+  }
+
+  function startNextProduct(clearIdentifiers: boolean) {
+    if (clearIdentifiers) {
+      for (const name of ["model_number", "manufacturer_pn"]) {
+        const input = form.current?.elements.namedItem(name);
+        if (input instanceof HTMLInputElement) input.value = "";
+      }
+    }
+    focusOnChange.current = true;
+    setSubmitted(false);
+    setStep(1);
   }
 
   return (
@@ -349,77 +296,45 @@ export default function App() {
           <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full border-[48px] border-white/[0.035]" />
           <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-[#7367f0]/20 blur-2xl" />
 
-          <div className="relative flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#7367f0] shadow-lg shadow-black/15">
-              <div className="h-4 w-4 rotate-45 rounded-[4px] border-[3px] border-white" />
-            </div>
-            <div>
-              <p className="text-[17px] font-bold tracking-tight">Clarity</p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-indigo-200">
-                Advisory
-              </p>
-            </div>
-          </div>
+          <BrandLogo />
 
           <div className="relative mt-20">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-indigo-300">
-              Company Input Form
+              Product Information Form
             </p>
-            <h1 className="text-[30px] font-semibold leading-[1.2] tracking-[-0.03em]">
-              Create a company profile connected to your product or service
-            </h1>
+            <p className="text-[30px] font-semibold leading-[1.2] tracking-[-0.03em]">
+              Build your product profile
+            </p>
           </div>
 
           <ol className="relative mt-14 space-y-1">
-            <li className="flex gap-4">
-              <div className="flex flex-col items-center">
-                <span
-                  className={`grid h-10 w-10 place-items-center rounded-full border text-sm font-bold transition ${
-                    step === 1
-                      ? "border-white bg-white text-[#29245b]"
-                      : "border-[#7367f0] bg-[#7367f0] text-white"
-                  }`}
-                >
-                  {step > 1 ? <CheckIcon /> : "1"}
-                </span>
-                <span className="h-11 w-px bg-indigo-300/25" />
-              </div>
-              <div className="pt-1">
-                <p className="text-[14px] font-semibold">Company details</p>
-                <p className="mt-1 text-xs text-indigo-200/60">
-                  Manufacturer and location
-                </p>
-              </div>
-            </li>
-            <li className="flex gap-4">
-              <span
-                className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border text-sm font-bold transition ${
-                  step === 2
-                    ? "border-white bg-white text-[#29245b]"
-                    : "border-indigo-200/25 text-indigo-200/50"
-                }`}
-              >
-                2
-              </span>
-              <div className="pt-1">
-                <p
-                  className={`text-[14px] font-semibold ${
-                    step === 2 ? "text-white" : "text-indigo-100/45"
-                  }`}
-                >
-                  Profile details
-                </p>
-                <p className="mt-1 text-xs text-indigo-200/40">
-                  Capabilities and brand story
-                </p>
-              </div>
-            </li>
+            {steps.map(({ title, caption }, index) => {
+              const number = index + 1;
+              const active = !submitted && step === number;
+              const done = submitted || step > number;
+              return (
+                <li key={title} className="flex gap-4" aria-current={active ? "step" : undefined}>
+                  <div className="flex flex-col items-center">
+                    <span className={`grid h-10 w-10 place-items-center rounded-full border text-sm font-bold ${
+                      active ? "border-white bg-white text-[#29245b]" : "border-indigo-200/50 text-indigo-100"
+                    }`}>
+                      {done ? <><CheckIcon /><span className="sr-only">Completed</span></> : number}
+                    </span>
+                    {number === 1 && <span className="h-11 w-px bg-indigo-300/25" />}
+                  </div>
+                  <div className="pt-1">
+                    <p className="text-sm font-semibold">{title}</p>
+                    <p className="mt-1 text-sm text-indigo-200">{caption}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
 
           <div className="relative mt-auto border-t border-white/10 pt-6">
             <p className="text-xs leading-5 text-indigo-100/50">
               Need help?{" "}
-              <a className="font-semibold text-white hover:underline" href="mailto:support@clarity.co">
+              <a className="font-semibold text-white hover:underline" href="mailto:data@exosearch.io">
                 Contact our team
               </a>
             </p>
@@ -427,20 +342,15 @@ export default function App() {
         </aside>
 
         <section className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-10 lg:px-14">
-            <div className="flex items-center gap-3 lg:hidden">
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#7367f0]">
-                <div className="h-3.5 w-3.5 rotate-45 rounded-[3px] border-[3px] border-white" />
-              </div>
-              <span className="font-bold text-[#29245b]">Clarity</span>
-            </div>
-            <div className="hidden items-center gap-2 text-xs font-medium text-slate-400 lg:flex">
+          <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-10 lg:px-14">
+            <BrandLogo mobile />
+            <div className="hidden items-center gap-2 text-sm font-medium text-slate-600 lg:flex">
               <LockIcon />
-              Your information is secure
+              Browser session only
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-3">
               <span className="text-xs font-semibold text-slate-500">
-                Step {step} of 2
+                {submitted ? "Complete" : `Step ${step} of 2`}
               </span>
               <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100">
                 <div
@@ -453,278 +363,133 @@ export default function App() {
 
           <div className="flex flex-1 justify-center px-5 py-9 sm:px-10 sm:py-12 lg:px-14">
             <div className="w-full max-w-[700px]">
-              {submitted ? (
+              {submitted && (
                 <div className="mx-auto flex max-w-md flex-col items-center py-20 text-center">
                   <div className="grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-600">
                     <CheckIcon className="h-8 w-8" />
                   </div>
-                  <h2 className="mt-6 text-2xl font-bold tracking-tight">
-                    You&apos;re all set
-                  </h2>
+                  <h1 ref={completionHeading} tabIndex={-1} className="mt-6 text-2xl font-bold tracking-tight">
+                    Product form complete
+                  </h1>
                   <p className="mt-3 text-sm leading-6 text-slate-500">
-                    Thanks for sharing your details. Your client profile has
-                    been created successfully.
+                    Your entries are available to reuse in this browser session only.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setStep(1);
-                    }}
-                    className="mt-8 rounded-xl bg-[#29245b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#35306c]"
-                  >
-                    Add another client
-                  </button>
+                  <div className="mt-8 flex flex-wrap justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => startNextProduct(false)}
+                      className="min-h-11 rounded-xl bg-[#29245b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#35306c]"
+                    >
+                      Add another product
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => startNextProduct(true)}
+                      aria-describedby="similar-product-help"
+                      className="min-h-11 rounded-xl border border-[#5c50d6] px-5 py-3 text-sm font-semibold text-[#4e43b8] transition hover:bg-indigo-50"
+                    >
+                      Enter a similar product
+                    </button>
+                  </div>
+                  <p id="similar-product-help" className="mt-3 text-sm text-slate-600">
+                    Both options reuse your entries. A similar product starts with a blank model number and manufacturer PN.
+                  </p>
                 </div>
-              ) : (
-                <>
+              )}
+              <div hidden={submitted}>
                   <div className="mb-8">
                     <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-[#f0efff] text-[#7367f0]">
-                      {step === 1 ? <UserIcon /> : <BriefcaseIcon />}
+                      {step === 1 ? <ProductIcon /> : <BriefcaseIcon />}
                     </div>
-                    <h2 className="text-[27px] font-bold tracking-[-0.025em] text-[#25233a]">
-                      {step === 1 ? "Company details" : "Profile details"}
-                    </h2>
-                    <p className="mt-2 text-[14px] text-slate-500">
-                      {step === 1
-                        ? "Add the manufacturer’s core contact and location information."
-                        : "Complete the company’s capabilities and public profile."}
+                    <h1 ref={heading} tabIndex={-1} className="text-[27px] font-bold tracking-[-0.025em] text-[#25233a]">
+                      Product Information Form
+                    </h1>
+                    <p className="mt-2 text-sm text-slate-600">
+                      {currentStep.description}
                     </p>
                   </div>
 
-                  <form onSubmit={handleSubmit}>
-                    {step === 1 ? (
-                      <div className="space-y-6">
-                        <Field id="manufacturer" label="Manufacturer" required>
-                          <input
-                            className={inputClass}
-                            id="manufacturer"
-                            name="manufacturer"
-                            placeholder="e.g. Northstar Manufacturing"
-                            required
-                          />
-                        </Field>
-                        <div className="grid gap-5 sm:grid-cols-2">
-                          <Field id="website_url" label="Website URL" required>
-                            <input
-                              className={inputClass}
-                              id="website_url"
-                              name="website_url"
-                              type="url"
-                              placeholder="https://example.com"
-                              required
-                            />
-                          </Field>
-                          <Field id="usa_phone" label="USA phone" required>
-                            <input
-                              className={inputClass}
-                              id="usa_phone"
-                              name="usa_phone"
-                              inputMode="tel"
-                              placeholder="(555) 000-0000"
-                              required
-                            />
-                          </Field>
-                        </div>
-                        <Field id="primary_contact_name" label="Primary contact Name" required>
-                          <input
-                            className={inputClass}
-                            id="primary_contact_name"
-                            name="primary_contact_name"
-                            placeholder="e.g. Jordan Lee"
-                            required
-                          />
-                        </Field>
-                        <div className="grid gap-5 sm:grid-cols-2">
-                          <Field id="primary_contact_email" label="Primary contact email" required>
-                            <input
-                              className={inputClass}
-                              id="primary_contact_email"
-                              name="primary_contact_email"
-                              type="email"
-                              placeholder="jordan@example.com"
-                              required
-                            />
-                          </Field>
-                          <Field id="primary_contact_phone" label="Primary conntact phone:" required>
-                            <input
-                              className={inputClass}
-                              id="primary_contact_phone"
-                              name="primary_contact_phone"
-                              type="tel"
-                              placeholder="(555) 000-0000"
-                              required
-                            />
-                          </Field>
-                        </div>
-                        <div className="grid gap-5 sm:grid-cols-2">
-                          <Field id="city" label="City" required>
-                            <input
-                              className={inputClass}
-                              id="city"
-                              name="city"
-                              placeholder="e.g. Austin"
-                              required
-                            />
-                          </Field>
-                          <Field id="state" label="State" required>
-                            <select
-                              className={inputClass}
-                              id="state"
-                              name="state"
-                              defaultValue=""
-                              required
-                            >
-                              <option value="" disabled>
-                                Select state
-                              </option>
-                              {states.map((state) => (
-                                <option key={state} value={state}>
-                                  {state}
-                                </option>
-                              ))}
-                            </select>
-                          </Field>
-                        </div>
-                        <Field id="country_of_origin" label="Country of origin" required>
-                          <select
-                            className={inputClass}
-                            id="country_of_origin"
-                            name="country_of_origin"
-                            defaultValue=""
-                            required
-                          >
-                            <option value="" disabled>
-                              Select country
-                            </option>
-                            {countries.map((country) => (
-                              <option key={country} value={country}>
-                                {country}
-                              </option>
-                            ))}
-                          </select>
-                        </Field>
+                  <form ref={form} onSubmit={handleSubmit}>
+                    <fieldset hidden={step !== 1} disabled={step !== 1} className="min-w-0 space-y-5">
+                      <legend className="sr-only">Product details</legend>
+                      <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+                        {details.map((field) => <ProductInput key={field.id} field={field} />)}
                       </div>
-                    ) : (
-                      <div className="space-y-6">
-                        <div className="grid gap-5 sm:grid-cols-2">
-                          <Field id="quality_system" label="Quality system" required>
-                            <select
-                              className={inputClass}
-                              id="quality_system"
-                              name="quality_system"
-                              defaultValue=""
-                              required
-                            >
-                              <option value="" disabled>
-                                Select system
-                              </option>
-                              <option>ISO 9001</option>
-                              <option>AS9100</option>
-                              <option>ISO 13485</option>
-                              <option>IATF 16949</option>
-                              <option>Other</option>
-                            </select>
-                          </Field>
-                          <Field id="business_size" label="Business size" required>
-                            <select
-                              className={inputClass}
-                              id="business_size"
-                              name="business_size"
-                              defaultValue=""
-                              required
-                            >
-                              <option value="" disabled>
-                                Select size
-                              </option>
-                              <option>1–10 employees</option>
-                              <option>11–50 employees</option>
-                              <option>51–200 employees</option>
-                              <option>201+ employees</option>
-                            </select>
-                          </Field>
+                      <fieldset
+                        className="min-w-0"
+                        aria-describedby="technology-help"
+                        onChange={() => setTechnologyError(false)}
+                      >
+                        <legend className="mb-2 text-sm font-semibold text-slate-700">
+                          Technology <span className="text-[#5c50d6]" aria-hidden="true">*</span>
+                        </legend>
+                        <p id="technology-help" className="mb-2 text-sm text-slate-600">
+                          Select all that apply. At least one is required.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {technologies.map((technology, index) => (
+                            <label key={technology} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 text-sm font-medium text-slate-700 has-checked:border-indigo-500 has-checked:bg-indigo-50">
+                              <input
+                                ref={index === 0 ? firstTechnology : undefined}
+                                type="checkbox"
+                                name="technology"
+                                value={technology}
+                                aria-invalid={technologyError || undefined}
+                                aria-describedby={technologyError ? "technology-error" : undefined}
+                                className="size-4 accent-[#5c50d6] focus-visible:outline-[#5c50d6]"
+                              />
+                              {technology}
+                            </label>
+                          ))}
                         </div>
-                        <div className="grid gap-5 sm:grid-cols-2">
-                          <Field id="cage_code" label="CAGE code" required>
-                            <input
-                              className={inputClass}
-                              id="cage_code"
-                              name="cage_code"
-                              placeholder="e.g. 1A2B3"
-                              required
-                            />
-                          </Field>
-                          <Field id="year_started" label="Year started" required>
-                            <input
-                              className={inputClass}
-                              id="year_started"
-                              name="year_started"
-                              type="number"
-                              min="1800"
-                              max={new Date().getFullYear()}
-                              placeholder="e.g. 1998"
-                              required
-                            />
-                          </Field>
-                        </div>
-                        <Field id="logo" label="Company logo" required>
-                          <input
-                            className="block w-full cursor-pointer rounded-xl border border-slate-200 bg-white text-[13px] text-slate-500 file:mr-4 file:border-0 file:border-r file:border-slate-200 file:bg-slate-50 file:px-4 file:py-3.5 file:text-[13px] file:font-semibold file:text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-4 focus:ring-[#7367f0]/10"
-                            id="logo"
-                            name="logo"
-                            type="file"
-                            accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                            required
-                          />
-                        </Field>
-                        <Field id="hero_statement" label="Hero statement" required>
-                          <input
-                            className={inputClass}
-                            id="hero_statement"
-                            name="hero_statement"
-                            maxLength={140}
-                            placeholder="A concise statement about what makes the company unique"
-                            required
-                          />
-                        </Field>
-                        <Field id="about_text" label="About the manufacturer" required>
-                          <textarea
-                            className={`${inputClass} h-28 resize-none py-3`}
-                            id="about_text"
-                            name="about_text"
-                            placeholder="Describe the company, its capabilities, and the customers it serves..."
-                            required
-                          />
-                        </Field>
-                      </div>
-                    )}
+                        {technologyError && (
+                          <p id="technology-error" role="alert" className="mt-2 text-sm text-red-700">
+                            Select at least one technology to continue.
+                          </p>
+                        )}
+                      </fieldset>
+                      <ImageBlock />
+                    </fieldset>
+                    <fieldset hidden={step !== 2} disabled={step !== 2} className="min-w-0 space-y-7">
+                      <legend className="sr-only">Technical specifications</legend>
+                      {specifications.map(({ title, fields }) => (
+                        <fieldset key={title} className="min-w-0 border-t border-slate-200">
+                          <legend className="pr-3 text-sm font-bold text-[#29245b]">{title}</legend>
+                          <div className="grid gap-5 pt-3 sm:grid-cols-2">
+                            {fields.map((field) => <ProductInput key={field.id} field={field} />)}
+                          </div>
+                        </fieldset>
+                      ))}
+                    </fieldset>
 
                     <div className="mt-9 flex items-center justify-between border-t border-slate-100 pt-6">
                       {step === 2 ? (
                         <button
                           type="button"
-                          onClick={() => setStep(1)}
-                          className="inline-flex items-center gap-2 rounded-xl px-2 py-3 text-sm font-semibold text-slate-500 transition hover:text-slate-900"
+                          onClick={() => {
+                            focusOnChange.current = true;
+                            setStep(1);
+                          }}
+                          className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition hover:text-slate-900"
                         >
                           <ArrowIcon back />
                           Back
                         </button>
                       ) : (
-                        <p className="hidden text-xs text-slate-400 sm:block">
-                          <span className="text-[#7367f0]">*</span> Required fields
+                        <p className="text-sm text-slate-600">
+                          <span className="text-[#5c50d6]">*</span> Required
                         </p>
                       )}
                       <button
                         type="submit"
-                        className="ml-auto inline-flex h-12 items-center gap-2 rounded-xl bg-[#7367f0] px-6 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(115,103,240,0.28)] transition hover:-translate-y-0.5 hover:bg-[#6659eb] focus-visible:outline-[#7367f0] active:translate-y-0"
+                        className="ml-auto inline-flex h-12 items-center gap-2 rounded-xl bg-[#5c50d6] px-5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(115,103,240,0.28)] transition hover:bg-[#4e43b8] focus-visible:outline-[#5c50d6]"
                       >
-                        {step === 1 ? "Continue" : "Complete profile"}
+                        {step === 1 ? "Continue" : "Finish product form"}
                         <ArrowIcon />
                       </button>
                     </div>
                   </form>
-                </>
-              )}
+              </div>
             </div>
           </div>
         </section>

@@ -175,10 +175,46 @@ function ProductInput({ field }: { field: ProductField }) {
   );
 }
 
-function ImageBlock() {
+type FileField = {
+  id: string;
+  label: string;
+  accept: string;
+  help: string;
+  downloadLabel: string;
+  previewImage?: boolean;
+};
+
+const productImage: FileField = {
+  id: "product_image",
+  label: "Product image",
+  accept: "image/png,image/jpeg,image/webp",
+  help: "Choose a PNG, JPEG, or WebP image. You can preview and download it here.",
+  downloadLabel: "Download image",
+  previewImage: true,
+};
+
+const attachments: FileField[] = [
+  {
+    id: "datasheet",
+    label: "Datasheet (optional)",
+    accept: ".pdf,application/pdf",
+    help: "Choose a PDF datasheet.",
+    downloadLabel: "Download datasheet",
+  },
+  {
+    id: "cad_file",
+    label: "CAD file (optional)",
+    accept: ".step,.stp,.iges,.igs,.stl,.dwg,.dxf,.sldprt,.sldasm,.x_t,.x_b,.sat,.3mf,.f3d,.zip",
+    help: "Choose a CAD file, such as STEP, IGES, or STL, or a ZIP archive.",
+    downloadLabel: "Download CAD file",
+  },
+];
+
+function FileBlock({ id, label, accept, help, downloadLabel, previewImage }: FileField) {
   const [file, setFile] = useState<File | null>(null);
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!file) return;
@@ -188,18 +224,19 @@ function ImageBlock() {
   }, [file]);
 
   return (
-    <Field id="product_image" label="Product image">
+    <Field id={id} label={label}>
       <div className="rounded-xl border border-dashed border-indigo-300 bg-[#f8f7ff] p-4">
-        <p id="image-help" className="mb-3 text-sm text-slate-600">
-          Choose a PNG, JPEG, or WebP image. You can preview and download it here.
+        <p id={`${id}-help`} className="mb-3 text-sm text-slate-600">
+          {help}
         </p>
         <input
+          ref={input}
           className="block min-h-12 w-full min-w-0 rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:min-h-12 file:cursor-pointer file:border-0 file:bg-indigo-100 file:px-3 file:font-semibold file:text-indigo-900 focus-visible:outline-[#6659d9]"
-          id="product_image"
-          name="product_image"
+          id={id}
+          name={id}
           type="file"
-          accept="image/png,image/jpeg,image/webp"
-          aria-describedby="image-help"
+          accept={accept}
+          aria-describedby={`${id}-help`}
           onChange={(event) => {
             setFile(event.currentTarget.files?.[0] ?? null);
             setUrl("");
@@ -208,14 +245,30 @@ function ImageBlock() {
         />
         {file && url && (
           <div className="mt-4 flex flex-wrap items-center gap-4">
-            {failed ? (
+            {previewImage && (failed ? (
               <span className="text-sm text-slate-700" role="status">Image preview unavailable.</span>
             ) : (
               <img className="h-20 w-24 rounded-lg border border-slate-200 bg-white object-contain" src={url} alt="Selected product image" onError={() => setFailed(true)} />
-            )}
+            ))}
             <a className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-bold text-[#4e43b8] hover:underline" href={url} download={file.name}>
-              Download image
+              {downloadLabel}
             </a>
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-slate-700 hover:underline"
+              aria-label={`Remove ${file.name}`}
+              onClick={() => {
+                if (input.current) {
+                  input.current.value = "";
+                  input.current.focus();
+                }
+                setFile(null);
+                setUrl("");
+                setFailed(false);
+              }}
+            >
+              Remove file
+            </button>
           </div>
         )}
       </div>
@@ -448,7 +501,7 @@ export default function App() {
                           </p>
                         )}
                       </fieldset>
-                      <ImageBlock />
+                      <FileBlock {...productImage} />
                     </fieldset>
                     <fieldset hidden={step !== 2} disabled={step !== 2} className="min-w-0 space-y-7">
                       <legend className="sr-only">Technical specifications</legend>
@@ -460,6 +513,12 @@ export default function App() {
                           </div>
                         </fieldset>
                       ))}
+                      <fieldset className="min-w-0 border-t border-slate-200">
+                        <legend className="pr-3 text-sm font-bold text-[#29245b]">Product files</legend>
+                        <div className="grid gap-5 pt-3">
+                          {attachments.map((file) => <FileBlock key={file.id} {...file} />)}
+                        </div>
+                      </fieldset>
                     </fieldset>
 
                     <div className="mt-9 flex items-center justify-between border-t border-slate-100 pt-6">

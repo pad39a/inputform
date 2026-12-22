@@ -308,7 +308,7 @@ export default function App() {
   const completionHeading = useRef<HTMLHeadingElement>(null);
   const focusOnChange = useRef(false);
   const currentStep = steps[step - 1];
-  const formTitle = step === 1 ? "Product Information Form - Thrusters" : "Product Information Form";
+  const formTitle = step === 1 ? "Product Input Form - Thrusters" : "Product Input Form";
 
   useEffect(() => {
     if (focusOnChange.current) {

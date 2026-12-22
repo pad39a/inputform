@@ -109,6 +109,7 @@ const details: ProductField[] = [
   { id: "website_url", label: "Website URL", type: "url", placeholder: "https://example.com/product" },
   { id: "eccn_number", label: "ECCN Number", placeholder: "Enter export classification" },
   { id: "product_status", label: "Product status", options: ["Active", "End of Life", "Engineering"], required: true },
+  { id: "trl_level", label: "TRL Level", placeholder: "Select TRL level", options: ["N/A", "1", "2", "3", "4", "5", "6", "7", "8", "9"] },
 ];
 
 const technologies = ["Argon", "Iodine", "Kryton", "Mercury", "Xenon"];
@@ -156,7 +157,7 @@ function ProductInput({ field }: { field: ProductField }) {
       <Field id={id} label={label} required={required}>
         {options ? (
           <select {...props} defaultValue="">
-            <option value="" disabled={required}>Select {id === "modes" ? "mode" : label.toLowerCase()}</option>
+            <option value="" disabled={required}>{placeholder ?? `Select ${id === "modes" ? "mode" : label.toLowerCase()}`}</option>
             {options.map((option) => <option key={option}>{option}</option>)}
           </select>
         ) : type === "textarea" ? (
